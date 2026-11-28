@@ -391,6 +391,7 @@ describe("guided prompt family scope", () => {
     const prompts = (await client.listPrompts()).prompts;
     expect(prompts.map(({ name }) => name).sort()).toEqual([
       "audit_residual_unknowns",
+      "complete_reverse_engineering",
       "prepare_bounded_process_capture",
       "verify_reconstruction",
     ]);
@@ -1060,6 +1061,7 @@ const MINIMUM_PROMPT_ARGUMENTS: Readonly<
   verify_reconstruction: { reconstruction_goal: "preserve search results" },
   trace_crash: { crash_signal: "SIGSEGV at 0x1000" },
   audit_residual_unknowns: { audit_scope: "release decision" },
+  complete_reverse_engineering: { scope: "whole application" },
   prepare_bounded_process_capture: {
     behavior_question: "Does the process write a cache file?",
     executable: "/usr/bin/true",

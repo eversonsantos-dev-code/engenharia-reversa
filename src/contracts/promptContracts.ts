@@ -453,6 +453,78 @@ export const PROMPT_CONTRACTS = [
     ],
   },
   {
+    name: "complete_reverse_engineering",
+    title: "Complete a reverse-engineering investigation",
+    description:
+      "Carry an investigation from target identification through inventory, item-by-item analysis, validation, and a coverage audit to a completion verdict bound to recorded Evidence.",
+    objective:
+      "Reach a verdict of complete, partial, blocked, or inconclusive that follows from the recorded inventory, Evidence, and residual unknowns rather than from recollection of the conversation.",
+    arguments: {
+      scope: required(
+        "Target and investigation scope that the verdict must cover",
+      ),
+      target_path: optional(
+        "Absolute target path; omit when the intended target is already open",
+      ),
+      evidence_bundle_path: optional(
+        "Absolute path of an Evidence bundle exported by an earlier session of this investigation",
+      ),
+      autonomy: optional(
+        "Authority the caller granted for state-changing tests, for example maximum or controlled",
+      ),
+    },
+    steps: [
+      {
+        tools: ["import_evidence_bundle", "list_unknowns"],
+        instruction:
+          "When an earlier bundle exists, import it and rebuild the state from its records and unknown heads before new work. The conversation history is not the record; do not restart items that already carry Evidence.",
+      },
+      {
+        tools: ["open_binary", "record_unknown"],
+        instruction:
+          "Identify the target, its format and version, and the providers actually available. Record an absent prerequisite, an open failure, or an environment limit as a blocked unknown that names the authority or environment still required.",
+      },
+      {
+        tools: [
+          "inspect_artifact",
+          "binary_overview",
+          "list_procedures",
+          "analyze_javascript_application",
+          "inspect_analysis_view",
+        ],
+        availability: "optional",
+        instruction:
+          "Inventory every surface the target type has: files and packages, modules, entry points, dependencies, routes and handlers, IPC and events, data stores, integrations, and execution flows. Follow paging until the source is exhausted. A paged, truncated, failed, or unavailable inventory has unknown coverage, and an empty result does not establish absence.",
+      },
+      {
+        tools: ["record_unknown"],
+        instruction:
+          "Make the inventory the checklist: record one unknown for each inventoried item that is not yet explained and cite the inventory Evidence it came from. Record one more for each inventory whose coverage is unknown. For a surface the target does not have, record it once and resolve it as out-of-scope with a reason taken from the target. Locating a name or a file does not explain an item.",
+      },
+      {
+        tools: ["update_unknown"],
+        instruction:
+          "Work through every head. Mark it investigating while tracing its inputs, outputs, rules, dependencies, side effects, persistence, and error paths. Resolve it as verified only with observed Evidence for that item. A tool failure, timeout, empty result, or missing provider makes it blocked, never resolved. Evidence that conflicts with an earlier conclusion makes it contradicted. Record every newly discovered component or dependency as a new unknown at once.",
+      },
+      {
+        tools: ["capture_process_scenario"],
+        availability: "optional",
+        instruction:
+          "Run only the validations that are safe for the target and covered by the caller's autonomy; when autonomy was not supplied, ask before any test or operation that can change the system. Keep static analysis, runtime observation, and executed tests apart, and report a test that was not run as not run.",
+      },
+      {
+        tools: ["list_unknowns", "verify_unknown_resolution"],
+        instruction:
+          "Audit from the registry, not from a summary: list every head again and validate each resolved one. The verdict is complete only when every inventory was exhausted, every head is resolved, and each resolution validates. It is inconclusive when inventory coverage is still unknown, blocked when only blocked heads remain, and partial otherwise. Reaching a context limit, finishing a step, or an empty search never yields complete. Report the count of heads per status, what was and was not observable, and exactly what remains.",
+      },
+      {
+        tools: ["export_evidence_bundle"],
+        instruction:
+          "Export the bundle after the inventory, after the audit, and before ending any session, and report its path so that a later session can resume from it.",
+      },
+    ],
+  },
+  {
     name: "prepare_bounded_process_capture",
     title: "Prepare a bounded process capture",
     description:

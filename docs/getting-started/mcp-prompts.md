@@ -59,6 +59,7 @@ locator unreadable.
 | `verify_reconstruction`           | Evaluate a finite reconstruction specification against retained comparison Evidence. |
 | `trace_crash`                     | Correlate a crash symptom with static paths and optional process capture evidence.   |
 | `audit_residual_unknowns`         | Audit current residual-unknown heads and evidence-qualified resolution.              |
+| `complete_reverse_engineering`    | Carry an investigation from inventory to an Evidence-bound completion verdict.       |
 | `prepare_bounded_process_capture` | Design a bounded controlled process experiment before execution.                     |
 
 A `REA_MCP_TOOL_FAMILIES` scope advertises a workflow when its required tools

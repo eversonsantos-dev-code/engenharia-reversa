@@ -343,6 +343,7 @@ it.each(["get", "complete"] as const)(
     expect(listing.prompts.map(({ name }) => name)).toEqual([
       "verify_reconstruction",
       "audit_residual_unknowns",
+      "complete_reverse_engineering",
       "prepare_bounded_process_capture",
     ]);
     expect(await loadedModules()).toEqual(new Set(["entrypoint"]));
